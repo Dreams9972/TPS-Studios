@@ -583,6 +583,7 @@ internal partial class Fenetre
 	private void ChoisirProjetsAccueil()
 	{
 		Projet ancien = ((heroIdx >= 0 && heroIdx < heroProjets.Count) ? heroProjets[heroIdx] : null);
+		bool surTeaser = teaserVu && TeaserActif && heroIdx == heroProjets.Count;
 		heroProjets.Clear();
 		if (cat == null)
 		{
@@ -595,6 +596,13 @@ internal partial class Fenetre
 			heroProjets.Add(l[i]);
 		}
 		heroIdx = ((ancien != null) ? Math.Max(0, heroProjets.FindIndex((Projet p) => p.Id == ancien.Id)) : 0);
+		// le teaser (vidéo à venir) passe en premier à l'ouverture du lanceur
+		if (TeaserActif && (surTeaser || !teaserVu))
+		{
+			teaserVu = true;
+			heroIdx = heroProjets.Count;
+			heroDepuis = DateTime.Now;   // il reste affiché le temps normal avant de passer à la diapo suivante
+		}
 	}
 
 	/// <summary>« Continuer à jouer » : les derniers mods joués, sinon ceux installés, sinon les nouveautés.</summary>
@@ -751,12 +759,66 @@ internal partial class Fenetre
 	}
 
 	/// <summary>Articles du site affichés dans la bannière (2 au plus), après les nouveaux mods.</summary>
+	/// <summary>Teaser réglé dans Admin › Accueil (vidéo à venir) : première diapo de la bannière.</summary>
+	private Diapo teaserDiapo;
+
+	private string teaserCle = "";
+
+	private bool teaserVu;
+
+	private bool TeaserActif
+	{
+		get
+		{
+			string v = Opt("teaser_video");
+			return v.Length > 0 && Web.UrlSure(v);
+		}
+	}
+
+	private Diapo Teaser()
+	{
+		if (!TeaserActif)
+		{
+			teaserDiapo = null;
+			return null;
+		}
+		string video = Opt("teaser_video");
+		string titre = (Opt("teaser_titre").Length > 0) ? Opt("teaser_titre") : "Bientôt";
+		string cle = video + "|" + titre + "|" + Opt("teaser_sous") + "|" + Opt("teaser_tag") + "|" + Opt("teaser_image");
+		if (teaserDiapo == null || cle != teaserCle)
+		{
+			teaserCle = cle;
+			teaserDiapo = new Diapo
+			{
+				Tag = ((Opt("teaser_tag").Length > 0) ? Opt("teaser_tag") : "BIENTÔT"),
+				Titre = titre,
+				Sous = Opt("teaser_sous"),
+				Detail = Opt("teaser_detail"),
+				Libelle = "▶  Voir le teaser",
+				Couleur = C.Orange,
+				Ouvrir = delegate
+				{
+					using FenVideo f = new FenVideo(titre, video);
+					f.Afficher(this);
+				}
+			};
+		}
+		string img = Opt("teaser_image");
+		teaserDiapo.Img = (img.Length > 0 && Web.UrlSure(img)) ? ImageWeb(img, pAccueil) : null;
+		return teaserDiapo;
+	}
+
 	private List<Diapo> NewsHero()
 	{
 		List<Diapo> l = new List<Diapo>();
+		Diapo t = Teaser();
+		if (t != null)
+		{
+			l.Add(t);
+		}
 		foreach (Diapo d in diapos)
 		{
-			if (d.Lien.Length > 0 && l.Count < 2)
+			if (d.Lien.Length > 0 && l.Count < ((t != null) ? 3 : 2))
 			{
 				l.Add(d);
 			}
@@ -1101,12 +1163,12 @@ internal partial class Fenetre
 		int x = rHero.X + Zx.P(32);
 		int largeur = Math.Min(rHero.Width * 55 / 100, Zx.P(560));
 		// étiquette
-		string etiq = ((dn != null) ? "ACTUALITÉ" : ((idx == 0) ? "NOUVEAUTÉ" : "À DÉCOUVRIR"));
+		string etiq = ((dn != null) ? ((dn == teaserDiapo) ? dn.Tag : "ACTUALITÉ") : ((idx == 0) ? "NOUVEAUTÉ" : "À DÉCOUVRIR"));
 		Size se = Lang.MeasureText(etiq, fAccHeroPetit);
 		Rectangle re = new Rectangle(x, rHero.Y + Zx.P(26), se.Width + Zx.P(20), Zx.P(24));
 		using (GraphicsPath pe = Bouton.Rond(re, Zx.P(12)))
 		{
-			using SolidBrush be = new SolidBrush((idx == 0) ? C.Orange : Color.FromArgb(120, 90, 110, 230));
+			using SolidBrush be = new SolidBrush((idx == 0 || (dn != null && dn == teaserDiapo)) ? C.Orange : Color.FromArgb(120, 90, 110, 230));
 			g.FillPath(be, pe);
 		}
 		Txt.Dessiner(g, etiq, fAccHeroPetit, re, Color.White, TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding);
@@ -1129,7 +1191,7 @@ internal partial class Fenetre
 		yb -= sn.Height + Zx.P(4);
 		Lang.DrawText(g, titre, fAccHeroTitre, new Rectangle(x, yb, largeur, sn.Height + Zx.P(4)), Color.White, TextFormatFlags.EndEllipsis | TextFormatFlags.NoPadding | TextFormatFlags.NoPrefix);
 		// bouton « Découvrir »
-		string bt = ((dn != null) ? "Lire  ›" : "Découvrir  ›");
+		string bt = ((dn != null) ? ((dn == teaserDiapo) ? dn.Libelle : "Lire  ›") : "Découvrir  ›");
 		Size sb = Lang.MeasureText(bt, fCarteNom);
 		Rectangle rb = new Rectangle(rHero.Right - Zx.P(32) - sb.Width - Zx.P(36), rHero.Y + Zx.P(24), sb.Width + Zx.P(36), Zx.P(38));
 		using (GraphicsPath pb = Bouton.Rond(rb, Zx.P(19)))
