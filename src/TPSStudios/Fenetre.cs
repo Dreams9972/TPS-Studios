@@ -830,7 +830,7 @@ internal partial class Fenetre : Form
 
 	private List<KeyValuePair<Rectangle, Annonce>> rAnnonces = new List<KeyValuePair<Rectangle, Annonce>>();
 
-	private static readonly string[] NouveautesLanceur = new string[2] { "Teaser de ParisView V1 sur l'accueil", "Vidéos à venir mises en avant" };
+	private static readonly string[] NouveautesLanceur = new string[1] { "Couvertures affichées en entier quand il le faut" };
 
 	private static readonly Font fAnT2 = new Font("Segoe UI Semibold", Zx.P(11f));
 
@@ -10177,6 +10177,11 @@ internal partial class Fenetre : Form
 						list.Add(value2);
 					}
 					images[item2.Key] = item2.Value;
+					Projet pe = c.Projets.Find((Projet x) => x.Id == item2.Key);
+					if (pe != null && pe.ImageEntiere)
+					{
+						Couvertures.MarquerEntiere(item2.Value);
+					}
 				}
 				bVerif.Enabled = true;
 				bVerif.Text = "⟳";
