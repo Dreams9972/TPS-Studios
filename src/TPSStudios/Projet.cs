@@ -138,6 +138,9 @@ internal class Projet
 
 	public string Video = "";
 
+	/// <summary>Couverture à montrer en entier partout (titre, logos…) : jamais recadrée, fond flouté autour.</summary>
+	public bool ImageEntiere;
+
 	public string Prerequis = "";
 
 	public string Ruban = "";
@@ -422,6 +425,7 @@ internal class Projet
 				projet.Lies.Add(text3.Trim());
 			}
 		}
+		projet.ImageEntiere = S(d, "image_entiere") == "1";
 		string text4 = S(d, "video");
 		projet.Video = ((Uri.TryCreate(text4, UriKind.Absolute, out var result4) && result4.Scheme == Uri.UriSchemeHttps) ? text4 : "");
 		if (ParsePrix(S(d, "ancien_prix"), out var d3))

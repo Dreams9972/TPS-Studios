@@ -89,7 +89,7 @@ internal partial class Fenetre
 		double ecart = Math.Max(rc, ri) / Math.Min(rc, ri);
 		InterpolationMode im0 = g.InterpolationMode;
 		// image qui peut remplir la case sans trop perdre : recadrage intelligent (titre, logo et sujet gardés)
-		if (ecart <= tolerance || Couvertures.Remplit(im, r.Width, r.Height))
+		if (!Couvertures.EstEntiere(im) && (ecart <= tolerance || Couvertures.Remplit(im, r.Width, r.Height)))
 		{
 			g.InterpolationMode = InterpolationMode.HighQualityBicubic;
 			GraphicsState gs = g.Save();

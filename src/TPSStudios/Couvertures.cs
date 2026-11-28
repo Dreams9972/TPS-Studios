@@ -17,8 +17,42 @@ internal static class Couvertures
 	public const double PerteMax = 0.34;
 
 	/// <summary>Vrai si l'image peut remplir le cadre sans perdre plus de PerteMax d'un côté.</summary>
+	/// <summary>Images à montrer en entier (couverture marquée « image entière » dans le catalogue).</summary>
+	private static readonly ConditionalWeakTable<Image, object> entieres = new ConditionalWeakTable<Image, object>();
+
+	public static void MarquerEntiere(Image im)
+	{
+		if (im == null)
+		{
+			return;
+		}
+		lock (verrou)
+		{
+			if (!entieres.TryGetValue(im, out var _))
+			{
+				entieres.Add(im, new object());
+			}
+		}
+	}
+
+	public static bool EstEntiere(Image im)
+	{
+		if (im == null)
+		{
+			return false;
+		}
+		lock (verrou)
+		{
+			return entieres.TryGetValue(im, out var _);
+		}
+	}
+
 	public static bool Remplit(Image im, int w, int h)
 	{
+		if (EstEntiere(im))
+		{
+			return false;
+		}
 		if (im == null || w < 1 || h < 1 || im.Width < 1 || im.Height < 1)
 		{
 			return true;
@@ -238,6 +272,11 @@ internal static class Couvertures
 	/// <summary>Recadrage intelligent qui remplit tout le rectangle (garde la zone la plus détaillée).</summary>
 	public static void Couvrir(Graphics g, Image im, Rectangle r)
 	{
+		if (EstEntiere(im))
+		{
+			Fenetre.DessinerAjuste(g, im, r, 1.0, 110);
+			return;
+		}
 		RectangleF src = Cadrage(im, r.Width, r.Height);
 		lock (im)
 		{
