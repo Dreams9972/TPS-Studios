@@ -2428,6 +2428,14 @@ internal class FenAdmin : Form, IPage
 		pageReglages.Note("La grande case « Actualités » de l'accueil affiche les articles du site ; un clic ouvre le site.");
 		pageReglages.Texte("site", "Adresse du site TPS Groupe", "https://…", 300);
 		pageReglages.Texte("site_flux", "Flux des actualités du site (RSS, Atom ou JSON)", "ex. https://…/feed.xml ou https://…/actualites.json", 300);
+		pageReglages.Section("Teaser (première diapo de la bannière)");
+		pageReglages.Note("Une vidéo à venir mise en avant en premier sur l'accueil ; un clic l'ouvre. Laissez l'adresse vide pour retirer le teaser. Vidéo MP4 en H.264 (le HEVC ne se lit pas sur tous les PC).");
+		pageReglages.Texte("teaser_video", "Adresse de la vidéo (MP4, https://…)", "https://…/teaser.mp4", 400);
+		pageReglages.Texte("teaser_image", "Image de la diapo (https://…, jpg ou png)", "https://…/teaser.jpg", 400);
+		pageReglages.Texte("teaser_titre", "Titre", "ex. ParisView V1", 60);
+		pageReglages.Texte("teaser_sous", "Sous-titre", "ex. Lignes 3, 3bis, 7, 7bis et 10", 140);
+		pageReglages.Texte("teaser_detail", "Petite ligne d'informations", "ex. Bientôt sur le lanceur · OMSI 2", 120);
+		pageReglages.Texte("teaser_tag", "Étiquette (vide : BIENTÔT)", "ex. BIENTÔT", 24);
 		pageReglages.Section("Annonces de l'équipe");
 		pageReglages.Note("Une annonce par ligne : « Titre | texte ». Elles s'affichent dans la case « Actualités », après les articles du site.");
 		pageReglages.Texte("annonces", "Annonces", "Tournoi ParisView samedi | Rendez-vous sur le Discord à 20 h", 1500, multi: true, 160);
@@ -2438,6 +2446,13 @@ internal class FenAdmin : Form, IPage
 			if (d["alerte"].Length == 0)
 			{
 				d["alerte_type"] = "";
+			}
+			foreach (string k in new string[2] { "teaser_video", "teaser_image" })
+			{
+				if (d.ContainsKey(k) && d[k].Trim().Length > 0 && !Web.UrlSure(d[k].Trim()))
+				{
+					return "Teaser : l'adresse « " + d[k] + " » doit commencer par https://";
+				}
 			}
 			return (string)null;
 		};

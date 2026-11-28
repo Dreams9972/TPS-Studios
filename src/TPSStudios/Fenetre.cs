@@ -830,7 +830,7 @@ internal partial class Fenetre : Form
 
 	private List<KeyValuePair<Rectangle, Annonce>> rAnnonces = new List<KeyValuePair<Rectangle, Annonce>>();
 
-	private static readonly string[] NouveautesLanceur = new string[3] { "Navigation beaucoup plus fluide", "Transitions plus légères", "Transition réparée en quittant une page par le menu" };
+	private static readonly string[] NouveautesLanceur = new string[2] { "Teaser de ParisView V1 sur l'accueil", "Vidéos à venir mises en avant" };
 
 	private static readonly Font fAnT2 = new Font("Segoe UI Semibold", Zx.P(11f));
 
