@@ -830,7 +830,7 @@ internal partial class Fenetre : Form
 
 	private List<KeyValuePair<Rectangle, Annonce>> rAnnonces = new List<KeyValuePair<Rectangle, Annonce>>();
 
-	private static readonly string[] NouveautesLanceur = new string[1] { "Cases au format des photos (16:9)" };
+	private static readonly string[] NouveautesLanceur = new string[1] { "Couleurs des lignes" };
 
 	private static readonly Font fAnT2 = new Font("Segoe UI Semibold", Zx.P(11f));
 
@@ -10838,13 +10838,110 @@ internal partial class Fenetre : Form
 			dictionary["weather"] = p.Meteo;
 			result = (p.Meteo.StartsWith("metar:") ? ", météo réelle" : ((p.Meteo.IndexOf("CAVOK", StringComparison.OrdinalIgnoreCase) >= 0) ? ", ciel dégagé" : (", météo « " + NomMeteo(p.Meteo) + " »")));
 		}
+		else if (dictionary.TryGetValue("weather", out var meteoAvant) && meteoAvant != null && meteoAvant.ToString().IndexOf("ParisView Metro souterrain", StringComparison.OrdinalIgnoreCase) >= 0)
+		{
+			// météo interdite (elle plonge la carte dans le noir) restée d'un ancien lancement
+			dictionary.Remove("weather");
+		}
 		if (!dictionary.ContainsKey("season"))
 		{
 			dictionary["season"] = "auto";
 		}
 		Directory.CreateDirectory(Path.GetDirectoryName(text));
 		Disque.EcrireTexte(text, javaScriptSerializer.Serialize(dictionary));
+		try
+		{
+			EcrireCouleursLignes(p);
+		}
+		catch (Exception ex)
+		{
+			Journal.Une("couleurs-lignes", ex);   // ne bloque jamais le lancement
+		}
 		return result;
+	}
+
+	/// <summary>
+	/// Couleurs des lignes de la carte, dans %USERPROFILE%\.omnix\line-colors.json :
+	/// { "dossier de la carte en minuscules": { "ligne": "#RRGGBB" } }. Seules les lignes absentes ou vides
+	/// sont ajoutées (les choix du joueur et les autres cartes sont gardés). Rien n'est écrit si rien ne change,
+	/// ni pendant que l'application qui gère ce fichier est ouverte (elle le réécrit).
+	/// </summary>
+	private static void EcrireCouleursLignes(Projet p)
+	{
+		if (string.IsNullOrEmpty(p.CouleursLignes) || string.IsNullOrEmpty(p.Carte))
+		{
+			return;
+		}
+		string[] parties = p.Carte.Replace('\\', '/').Split(new char[1] { '/' }, StringSplitOptions.RemoveEmptyEntries);
+		if (parties.Length < 2 || !parties[0].Equals("maps", StringComparison.OrdinalIgnoreCase))
+		{
+			return;
+		}
+		string cle = parties[1].ToLowerInvariant();
+		Dictionary<string, string> couleurs = new Dictionary<string, string>();
+		foreach (string morceau in p.CouleursLignes.Split(';'))
+		{
+			int eg = morceau.IndexOf('=');
+			if (eg <= 0)
+			{
+				continue;
+			}
+			string ligne = morceau.Substring(0, eg).Trim();
+			string coul = morceau.Substring(eg + 1).Trim();
+			if (ligne.Length > 0 && ligne.Length <= 16 && Regex.IsMatch(coul, "^#[0-9A-Fa-f]{6}$"))
+			{
+				couleurs[ligne] = coul.ToUpperInvariant();
+			}
+		}
+		if (couleurs.Count == 0)
+		{
+			return;
+		}
+		foreach (string nom in new string[2] { "omnix", "omnix-launcher-app" })
+		{
+			Process[] ouverts = Process.GetProcessesByName(nom);
+			bool ouvert = ouverts.Length > 0;
+			foreach (Process pr in ouverts)
+			{
+				pr.Dispose();
+			}
+			if (ouvert)
+			{
+				return;
+			}
+		}
+		string fichier = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), ".omnix", "line-colors.json");
+		JavaScriptSerializer js = new JavaScriptSerializer();
+		Dictionary<string, object> tout = new Dictionary<string, object>();
+		if (File.Exists(fichier))
+		{
+			string contenu = File.ReadAllText(fichier, Encoding.UTF8);
+			if (contenu.Trim().Length > 0)
+			{
+				tout = js.Deserialize<Dictionary<string, object>>(contenu);   // fichier illisible : exception, on n'y touche pas
+				if (tout == null)
+				{
+					return;
+				}
+			}
+		}
+		Dictionary<string, object> carte = (tout.TryGetValue(cle, out var existant) && existant is Dictionary<string, object> dc) ? dc : new Dictionary<string, object>();
+		bool change = false;
+		foreach (KeyValuePair<string, string> kv in couleurs)
+		{
+			if (!carte.TryGetValue(kv.Key, out var v) || v == null || v.ToString().Trim().Length == 0)
+			{
+				carte[kv.Key] = kv.Value;
+				change = true;
+			}
+		}
+		if (!change)
+		{
+			return;
+		}
+		tout[cle] = carte;
+		Directory.CreateDirectory(Path.GetDirectoryName(fichier));
+		Disque.EcrireTexte(fichier, js.Serialize(tout));
 	}
 
 	/// <summary>Installation à enchaîner après la suivante (complément posé sur la version normale).</summary>

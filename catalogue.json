@@ -1,8 +1,8 @@
 {
   "lanceur": {
-    "version": "3.3.2",
-    "url": "https://raw.githubusercontent.com/Dreams9972/TPS-Studios/main/lanceur/v3.3.2/TPS.Studios.exe",
-    "sha256": "b34b1da537d12ae8146c407c6c48e6a8bdc509c69ddf5ed3f7fee4d30364fe5e"
+    "version": "3.3.3",
+    "url": "https://raw.githubusercontent.com/Dreams9972/TPS-Studios/main/lanceur/v3.3.3/TPS.Studios.exe",
+    "sha256": "017cf83956ee91125f9290e7c2ac944d27896ebc7a15948ea1d73bcda361f7cd"
   },
   "projets": [
     {
@@ -15,7 +15,7 @@
       "marque": "maps\\ParisView",
       "description": "Le métro parisien pour OMSI 2 et openOMSI : la ligne 3bis en MF 67 et la ligne 7bis en MF 88, avec leurs stations, leurs horaires et leurs rames IA.\n\nÀ lire avant de jouer :\n•  C'est une carte d'expérience, pas un projet sérieux.\n•  Elle est en bêta : beaucoup de choses manquent et des bugs restent.\n•  Elle ne cherche pas à reproduire la réalité à 100 %.\n\nPrendre son service : sur l'écran de cabine, « 1  Prise de service », code à 4 chiffres puis VAL. Inverseur, manipulateur, et respectez la vitesse CMC (aiguille rouge).\nConseil : jouez de nuit dans les souterrains (de jour, openOMSI éclaire les tunnels au soleil).\n\nSons réels : Wikimedia Commons (Lodai, Litlok - CC BY-SA 4.0 ; Clicsouris - CC BY-SA 3.0) et vidéo de la ligne 3bis par The Masked Man.",
       "carte": "maps/ParisView/global.cfg",
-      "meteo": "Weather/ParisView Metro souterrain.owt",
+      "meteo": "",
       "bus_defaut": "Vehicles/ParisView MF88/MF88_M1.ovh",
       "hof_defaut": "ParisView 7bis",
       "consigne": "Choisissez la rame (MF 67 ou MF 88) et la ligne (3, 3bis ou 7bis), puis lancez.",
@@ -30,7 +30,8 @@
       "notes": "ParisView Béta V1.2.0\\n- Lignes 3, 3bis, 7 et 7bis.\\n- Gambetta (ligne 3) : éclairage refait d'après les photos.\\n- Annonces sonores sur les quais.\\n- Caméra arrière des quais au bout réel des rames de 5 voitures (MF 67, MF 77).\\n- Aiguillages : les voitures de queue suivent la tête ; plus de saut sur l'autre voie.\\n- Collisions dans les stations et objets ; objets qui se chevauchaient recalés.\\n- Raccordement 3-7 d'Opéra, cour de l'atelier de Saint-Fargeau, tête de chambre de Pré-Saint-Gervais, panneaux de vitesse et barrières corrigés.",
       "editeur": "· TPS Groupe",
       "video": "https://raw.githubusercontent.com/Dreams9972/TPS-Studios/main/videos/parisview_v1_teaser.mp4",
-      "image_entiere": "1"
+      "image_entiere": "1",
+      "couleurs_lignes": "3=#9A9940;3bis=#89C7D6;7=#FA9ABA;7bis=#76C790;10=#E1B430"
     },
     {
       "nom": "Paris 25",
