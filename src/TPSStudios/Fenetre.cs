@@ -830,7 +830,7 @@ internal partial class Fenetre : Form
 
 	private List<KeyValuePair<Rectangle, Annonce>> rAnnonces = new List<KeyValuePair<Rectangle, Annonce>>();
 
-	private static readonly string[] NouveautesLanceur = new string[1] { "Couvertures affichées en entier quand il le faut" };
+	private static readonly string[] NouveautesLanceur = new string[3] { "Activer ou désactiver un mod depuis la Bibliothèque", "Couvertures affichées en entier", "Survol des cases corrigé" };
 
 	private static readonly Font fAnT2 = new Font("Segoe UI Semibold", Zx.P(11f));
 
@@ -9710,6 +9710,24 @@ internal partial class Fenetre : Form
 						Choisir(pp);
 						ShowVue(Vue.Projet);
 					};
+					// Bibliothèque : interrupteur pour activer ou désactiver le mod installé
+					if (filtre == 1 && code >= 1 && omsi != null)
+					{
+						string om = omsi;
+						Tuile tb = tuile;
+						tuile.Bascule = (Omsi.Desactive(projet2, omsi) ? 0 : 1);
+						tuile.ClicCoin += delegate
+						{
+							BasculerMod(pp, om);
+							bool off = Omsi.Desactive(pp, om);
+							tb.Bascule = (off ? 0 : 1);
+							Color cb;
+							int cd;
+							tb.Badge = LibelleEtat(pp, om, out cb, out cd);
+							tb.BadgeCouleur = cb;
+							tb.Invalidate();
+						};
+					}
 					pBiblio.Controls.Add(tuile);
 					tuilesB.Add(tuile);
 				}
@@ -10177,11 +10195,8 @@ internal partial class Fenetre : Form
 						list.Add(value2);
 					}
 					images[item2.Key] = item2.Value;
-					Projet pe = c.Projets.Find((Projet x) => x.Id == item2.Key);
-					if (pe != null && pe.ImageEntiere)
-					{
-						Couvertures.MarquerEntiere(item2.Value);
-					}
+					// couverture d'un mod : toujours montrée en entier (titres, logos), sur la même image floutée
+					Couvertures.MarquerEntiere(item2.Value);
 				}
 				bVerif.Enabled = true;
 				bVerif.Text = "⟳";

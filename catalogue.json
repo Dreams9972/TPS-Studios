@@ -1,8 +1,8 @@
 {
   "lanceur": {
-    "version": "3.3.0",
-    "url": "https://raw.githubusercontent.com/Dreams9972/TPS-Studios/main/lanceur/v3.3.0/TPS.Studios.exe",
-    "sha256": "15614fd3b3cf5d1e0e9f3dc84d0077358077dc0da5b0500e640e229dcef12554"
+    "version": "3.3.1",
+    "url": "https://raw.githubusercontent.com/Dreams9972/TPS-Studios/main/lanceur/v3.3.1/TPS.Studios.exe",
+    "sha256": "810f084b94eb1f5ded265510d5563ecac44d25f5304eeb097a91beb487416853"
   },
   "projets": [
     {
