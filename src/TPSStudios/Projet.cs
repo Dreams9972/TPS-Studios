@@ -92,6 +92,9 @@ internal class Projet
 
 	public string Meteo;
 
+	/// <summary>Couleurs des lignes de la carte : « 3=#9A9940;3bis=#89C7D6;… » (champ couleurs_lignes du catalogue).</summary>
+	public string CouleursLignes = "";
+
 	public string BusDefaut;
 
 	public string HofDefaut;
@@ -383,6 +386,7 @@ internal class Projet
 		projet.Marque = S(d, "marque");
 		projet.Carte = S(d, "carte");
 		projet.Meteo = S(d, "meteo");
+		projet.CouleursLignes = S(d, "couleurs_lignes");
 		projet.BusDefaut = S(d, "bus_defaut");
 		projet.HofDefaut = S(d, "hof_defaut");
 		projet.Consigne = S(d, "consigne");
