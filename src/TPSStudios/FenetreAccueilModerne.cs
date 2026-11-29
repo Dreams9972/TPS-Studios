@@ -96,18 +96,20 @@ internal partial class Fenetre
 		{
 			y0 += Zx.P(60);
 		}
-		// grande bannière (nouveaux mods et actualités du site)
-		int hHero = Math.Max(Zx.P(220), Math.Min((int)((double)mainW * 0.40), height - y0 - Zx.P(280)));
+		// cartes « Continuer à jouer » : zone image au format 16:9 des couvertures (elles remplissent la case)
+		int nC = ((mainW >= Zx.P(1150)) ? 5 : ((mainW >= Zx.P(760)) ? 4 : 3));
+		int gap = Zx.P(18);
+		int cw = (mainW - (nC - 1) * gap) / nC;
+		int ch = (cw - Zx.P(12)) * 9 / 16 + Zx.P(64);
+		// grande bannière (nouveaux mods et actualités du site) : la place qui reste au-dessus des cartes
+		int hHero = Math.Max(Zx.P(220), Math.Min((int)((double)mainW * 0.40), height - y0 - Zx.P(66) - ch - Zx.P(28)));
 		rHero = new Rectangle(xMain, y0, mainW, hHero);
 		ChoisirProjetsAccueil();
 		int yT = rHero.Bottom + Zx.P(26);
 		Size st = Lang.MeasureText("Tout voir  ›", fCarteSous);
 		rToutVoir = new Rectangle(xMain + mainW - st.Width - Zx.P(4), yT + Zx.P(6), st.Width + Zx.P(8), st.Height + Zx.P(6));
 		int yC = yT + Zx.P(40);
-		int nC = ((mainW >= Zx.P(1150)) ? 5 : ((mainW >= Zx.P(760)) ? 4 : 3));
-		int gap = Zx.P(18);
-		int cw = (mainW - (nC - 1) * gap) / nC;
-		int ch = Math.Max(Zx.P(90), Math.Min(cw * 56 / 100 + Zx.P(54), height - yC - Zx.P(28)));
+		ch = Math.Max(Zx.P(90), Math.Min(ch, height - yC - Zx.P(28)));
 		rContinuer.Clear();
 		// dernière case : la communauté (photos et vidéos des joueurs)
 		rCommu = Social.Actif ? new Rectangle(xMain + (nC - 1) * (cw + gap), yC, cw, ch) : Rectangle.Empty;
