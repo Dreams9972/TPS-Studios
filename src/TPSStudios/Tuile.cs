@@ -73,6 +73,11 @@ internal class Tuile : Control, ILisse
 
 	public string Coin = "";
 
+	/// <summary>Interrupteur du mod en bas à droite (Bibliothèque) : -1 aucun, 0 désactivé, 1 activé. Un clic déclenche ClicCoin.</summary>
+	public int Bascule = -1;
+
+	private bool AvecCoin => Coin.Length > 0 || Bascule >= 0;
+
 	private Rectangle zoneCoin;
 
 	private bool survolCoin;
@@ -176,10 +181,9 @@ internal class Tuile : Control, ILisse
 		{
 			graphics.InterpolationMode = InterpolationMode.HighQualityBicubic;
 			graphics.SmoothingMode = SmoothingMode.AntiAlias;
-			// Liste des mods : l'image s'affiche en entier (fond flou si ses proportions diffèrent de la case).
-			Fenetre.DessinerAjuste(graphics, Img, new Rectangle(0, 0, zi.Width, zi.Height), 1.04, 0);
-			using LinearGradientBrush brush = new LinearGradientBrush(new Rectangle(0, zi.Bottom - Zx.P(60), base.Width, Zx.P(61)), Color.FromArgb(0, C.Carte), C.Carte, 90f);
-			graphics.FillRectangle(brush, 0, zi.Bottom - Zx.P(60), base.Width, Zx.P(61));
+			// Liste des mods : la couverture s'affiche en entier, sur la même image floutée (rien n'est coupé).
+			// Le fondu du bas n'est pas figé ici : il suit la couleur de la case (normale ou survolée).
+			Fenetre.DessinerAjuste(graphics, Img, new Rectangle(0, 0, zi.Width, zi.Height), 1.0, 90);
 		}
 		cacheImg = image;
 		cacheSrc = Img;
@@ -204,7 +208,7 @@ internal class Tuile : Control, ILisse
 
 	protected override void OnMouseMove(MouseEventArgs e)
 	{
-		bool flag = Coin.Length > 0 && zoneCoin.Contains(e.Location);
+		bool flag = AvecCoin && zoneCoin.Contains(e.Location);
 		if (flag != survolCoin)
 		{
 			survolCoin = flag;
@@ -216,7 +220,7 @@ internal class Tuile : Control, ILisse
 	protected override void OnClick(EventArgs e)
 	{
 		Sons.Clic();
-		if (Coin.Length > 0 && zoneCoin.Contains(PointToClient(Cursor.Position)))
+		if (AvecCoin && zoneCoin.Contains(PointToClient(Cursor.Position)))
 		{
 			if (this.ClicCoin != null)
 			{
@@ -501,7 +505,12 @@ internal class Tuile : Control, ILisse
 		g.SmoothingMode = SmoothingMode.AntiAlias;
 		g.InterpolationMode = InterpolationMode.HighQualityBicubic;
 		Rectangle r = new Rectangle(0, 0, base.Width - 1, base.Height - 1);
-		if (!Compacte && Coin.Length > 0)
+		if (!Compacte && Bascule >= 0)
+		{
+			int nb = Lang.MeasureText((Bascule == 1) ? "Activé" : "Désactivé", F.Etat).Width + Zx.P(66);
+			zoneCoin = new Rectangle(base.Width - Zx.P(14) - nb, base.Height - Zx.P(38), nb, Zx.P(28));
+		}
+		else if (!Compacte && Coin.Length > 0)
 		{
 			int num = Lang.MeasureText(Coin, F.Etat).Width + Zx.P(44);
 			zoneCoin = new Rectangle(base.Width - Zx.P(16) - num, base.Height - Zx.P(38), num, Zx.P(28));
@@ -543,6 +552,13 @@ internal class Tuile : Control, ILisse
 					}
 					g.SetClip(rectangle, CombineMode.Intersect);
 					g.DrawImageUnscaled(cacheImg, 0, 0);
+					// fondu vers la couleur actuelle de la case : au survol, plus de bande décalée
+					int hf = Zx.P(34);
+					Color cf = flag ? C.CarteSurvol : C.Carte;
+					using (LinearGradientBrush fondu = new LinearGradientBrush(new Rectangle(0, rectangle.Bottom - hf - 1, base.Width, hf + 2), Color.FromArgb(0, cf), cf, 90f))
+					{
+						g.FillRectangle(fondu, 0, rectangle.Bottom - hf, base.Width, hf);
+					}
 					if (Rideau.Length > 0)
 					{
 						PeindreRideau(g, rectangle);
@@ -593,7 +609,29 @@ internal class Tuile : Control, ILisse
 					Lang.DrawText(g, Badge, F.Etat, r5, BadgeCouleur, TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding);
 				}
 			}
-			if (!Compacte && Coin.Length > 0)
+			if (!Compacte && Bascule >= 0)
+			{
+				// interrupteur Activé / Désactivé
+				bool on = Bascule == 1;
+				using (GraphicsPath pz = Bouton.Rond(zoneCoin, zoneCoin.Height / 2))
+				{
+					using SolidBrush bz = new SolidBrush(survolCoin ? Color.FromArgb(40, 255, 255, 255) : Color.FromArgb(18, 255, 255, 255));
+					g.FillPath(bz, pz);
+				}
+				Rectangle rs = new Rectangle(zoneCoin.Right - Zx.P(8) - Zx.P(36), zoneCoin.Y + (zoneCoin.Height - Zx.P(20)) / 2, Zx.P(36), Zx.P(20));
+				using (GraphicsPath ps = Bouton.Rond(rs, rs.Height / 2))
+				{
+					using SolidBrush bs = new SolidBrush(on ? C.Vert : Color.FromArgb(70, 80, 110));
+					g.FillPath(bs, ps);
+				}
+				int d = rs.Height - Zx.P(6);
+				using (SolidBrush bp = new SolidBrush(Color.White))
+				{
+					g.FillEllipse(bp, on ? (rs.Right - Zx.P(3) - d) : (rs.X + Zx.P(3)), rs.Y + Zx.P(3), d, d);
+				}
+				Lang.DrawText(g, on ? "Activé" : "Désactivé", F.Etat, new Rectangle(zoneCoin.X + Zx.P(12), zoneCoin.Y, rs.X - zoneCoin.X - Zx.P(16), zoneCoin.Height), on ? C.Texte : C.Gris, TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding);
+			}
+			else if (!Compacte && Coin.Length > 0)
 			{
 				using (GraphicsPath path5 = Bouton.Rond(zoneCoin, Zx.P(8)))
 				{
