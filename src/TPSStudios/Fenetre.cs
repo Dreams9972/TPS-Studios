@@ -830,7 +830,7 @@ internal partial class Fenetre : Form
 
 	private List<KeyValuePair<Rectangle, Annonce>> rAnnonces = new List<KeyValuePair<Rectangle, Annonce>>();
 
-	private static readonly string[] NouveautesLanceur = new string[3] { "Activer ou désactiver un mod depuis la Bibliothèque", "Couvertures affichées en entier", "Survol des cases corrigé" };
+	private static readonly string[] NouveautesLanceur = new string[1] { "Cases au format des photos (16:9)" };
 
 	private static readonly Font fAnT2 = new Font("Segoe UI Semibold", Zx.P(11f));
 
@@ -9844,7 +9844,7 @@ internal partial class Fenetre : Form
 		int num14 = Zx.P(280);
 		int num15 = Math.Max(1, (width - 2 * margeB + num13) / (num14 + num13));
 		int num16 = Math.Max(Zx.P(200), (width - 2 * margeB - (num15 - 1) * num13) / num15);
-		int num17 = num16 * 3 / 4 + Zx.P(116);
+		int num17 = num16 * 9 / 16 + Zx.P(116);   // zone image au format 16:9 des couvertures : elles remplissent la case
 		int num18 = num11 + Zx.P(52);
 		int num19 = 0;
 		rJeuB = Rectangle.Empty;
